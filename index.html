@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modo Apagón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and practical: a household safety tool, not a doomsday shop
+   IDEA a printed emergency card on the fridge: safety-orange header, a checklist you tick, a battery gauge
+   PICTURE the live kit list itself, built from the household, with a big "72 h" stamp and quantities
+   COLOUR white / deep night #13202b, safety orange #ff5a1f leads, pale orange #ffe7dc support, green only for ticks
+   TYPE Archivo wide 800 for titles and numbers + Archivo for text
+   LAYOUT laptop: household form left, kit card right; bands below for battery, reminders, solar, guides; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a23);--ink:light-dark(#13202b,#eef2f5);--mute:light-dark(#55636f,#9fb0bd);--or:#ff5a1f;--orInk:light-dark(#c43c0a,#ff8a5c);--pale:light-dark(#ffe7dc,#2a1e18);--card:light-dark(#ffffff,#16242f);--line:light-dark(#dfe5ea,#2a3a47);--ok:light-dark(#137a3e,#5fd38f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--orInk)}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:19px}
+p{max-width:68ch;margin:0 0 .8em}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+nav b{font-stretch:125%;font-weight:800;font-size:18px;margin-right:auto;display:flex;gap:8px;align-items:center}
+nav a{color:inherit;text-decoration:none;font-size:15px;padding:6px 0}
+nav a:hover{text-decoration:underline}
+.top{background:var(--or);color:#13202b}
+.top .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.top p{font-size:17px}
+.panel{background:var(--card);color:var(--ink);border-radius:14px;padding:20px;border:1px solid var(--line)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #13202b;outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;font-size:15px;min-height:44px}
+.chk input{width:22px;min-height:22px;accent-color:var(--or)}
+.full{grid-column:1/-1}
+button,.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:10px 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:hover,.btn:hover{filter:brightness(1.15)}
+.tabs{display:flex;flex-wrap:wrap;background:var(--pale)}
+.tabs button{flex:1 1 auto;background:transparent;color:var(--ink);border-radius:0;font-size:14px;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{border-bottom-color:var(--or);background:var(--card)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.tier{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.tier.best{border-color:var(--or)}
+.tier ul{margin:0;padding-left:18px;font-size:15px}
+.tier .btn{margin-top:auto;align-self:start}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+@media print{nav,.top>.wrap>div:first-child,.actions,.tabs,section:not(#kit),footer{display:none}.top{background:#fff}}
+.kit{background:var(--card);color:var(--ink);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.kithead{background:var(--ink);color:var(--bg);padding:16px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stamp{font-stretch:125%;font-weight:800;font-size:clamp(36px,5vw,54px);line-height:1;color:var(--or)}
+.prog{height:8px;background:color-mix(in srgb,var(--bg) 25%,transparent);border-radius:9px;overflow:hidden;margin-top:6px;width:min(220px,50vw)}
+.prog i{display:block;height:100%;background:var(--or);transition:width .3s}
+.groups{padding:6px 20px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
+.grp h3{font-size:15px;color:var(--orInk);margin:14px 0 4px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.item input{width:20px;min-height:20px;accent-color:var(--ok)}
+.item.done span{text-decoration:line-through;color:var(--mute)}
+.q{font-weight:700;white-space:nowrap}
+.item a{font-size:13px;white-space:nowrap}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding:0 20px 20px}
+.small{font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.pale{background:var(--pale)}
+.dev{display:grid;grid-template-columns:minmax(0,1fr) 90px 80px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.dev input[type=number]{min-height:40px}
+.gauge{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.cell{width:110px;height:190px;border:6px solid var(--ink);border-radius:14px;position:relative;padding:6px;display:flex;align-items:flex-end}
+.cell::before{content:"";position:absolute;top:-16px;left:32px;width:34px;height:10px;background:var(--ink);border-radius:4px 4px 0 0}
+.cell i{display:block;width:100%;background:var(--or);border-radius:6px;transition:height .4s}
+.big{font-stretch:125%;font-weight:800;font-size:clamp(40px,6vw,64px);line-height:1}
+.recs{display:grid;gap:10px;margin-top:14px}
+.rec{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.rec.best{border-color:var(--or)}
+.rem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.soon{color:var(--orInk);font-weight:700}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:14px 0}
+.fig2{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.fig2 b{display:block;font-stretch:115%;font-size:26px;white-space:nowrap}
+.guides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.guide{border-top:4px solid var(--or);padding-top:10px}
+footer{background:var(--ink);color:var(--bg)}
+footer a{color:inherit}
+@media(max-width:900px){.top .wrap,.two,.tiers{grid-template-columns:minmax(0,1fr)}.guides{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.groups,.form{grid-template-columns:minmax(0,1fr)}.guides{grid-template-columns:minmax(0,1fr)}.dev{grid-template-columns:minmax(0,1fr) 72px 64px}.rem{grid-template-columns:minmax(0,1fr) auto}.gauge{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3z" fill="#ff5a1f"/><path d="M13 8l-4 6h3l-1 5 4-6h-3z" fill="#13202b"/></svg>Modo Apagón</b><a href="#kit">Kit 72 h</a><a href="#bateria">Batería</a><a href="#caducidad">Caducidades</a><a href="#plan">Plan familiar</a><a href="#placas">Placas solares</a><a href="#presupuesto">Qué comprar</a><a href="#guias">Guías</a></div></nav>
+
+<section class="band top" id="kit"><div class="wrap">
+  <div>
+    <h1>Tu kit para 72 horas sin luz, hecho a medida</h1>
+    <p>Dinos quién vive en casa y te damos la lista exacta, con cantidades. La Comisión Europea recomienda que cada hogar pueda aguantar tres días por su cuenta.</p>
+    <form class="panel form" id="hh">
+      <div><label for="ad">Adultos</label><input id="ad" type="number" min="1" max="12" value="2"></div>
+      <div><label for="ni">Niños (3 a 14 años)</label><input id="ni" type="number" min="0" max="12" value="1"></div>
+      <div><label for="be">Bebés</label><input id="be" type="number" min="0" max="6" value="0"></div>
+      <div><label for="ma">Mayores de 70</label><input id="ma" type="number" min="0" max="6" value="0"></div>
+      <div><label for="pe">Perros</label><input id="pe" type="number" min="0" max="6" value="1"></div>
+      <div><label for="ga">Gatos</label><input id="ga" type="number" min="0" max="6" value="0"></div>
+      <div class="full"><label for="dias">Días de autonomía</label><select id="dias"><option value="3" selected>3 días (recomendación UE)</option><option value="7">7 días</option><option value="10">10 días</option></select></div>
+      <div class="full"><label for="dieta">Alimentación</label><select id="dieta"><option value="">Sin restricciones</option><option value="vegetariana">Vegetariana</option><option value="sin gluten">Sin gluten</option></select></div>
+      <label class="chk full"><input type="checkbox" id="med" checked> Alguien toma medicación diaria</label>
+      <label class="chk full"><input type="checkbox" id="elec"> Alguien usa un aparato médico eléctrico</label>
+    </form>
+  </div>
+  <div class="kit" aria-live="polite">
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-w="casa" aria-selected="true">En casa</button><button type="button" role="tab" data-w="mochila" aria-selected="false">Mochila de evacuación</button><button type="button" role="tab" data-w="coche" aria-selected="false">En el coche</button></div>
+    <div class="kithead"><div><div class="stamp" id="stamp">72 h</div><div class="small" style="color:inherit;opacity:.8" id="who"></div></div><div><div id="pct">0 de 0 listos</div><div class="prog"><i id="bar" style="width:0"></i></div></div></div>
+    <div class="groups" id="groups"></div>
+    <div class="actions"><a class="btn" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a><button type="button" class="alt btn" id="copy">Copiar lista</button><button type="button" class="alt btn" id="print">Imprimir</button><button type="button" class="alt btn" id="reset">Desmarcar todo</button></div>
+    <p class="small" style="padding:0 20px 16px;margin:0">Los enlaces «Ver» llevan a Amazon. Si compras, la web puede recibir una comisión sin coste para ti.</p>
+  </div>
+</div></section>
+
+<section class="band" id="bateria"><div class="wrap two">
+  <div>
+    <h2>¿Qué batería necesitas para pasar un apagón?</h2>
+    <p>Marca lo que quieres mantener encendido y cuántas horas al día. Calculamos la capacidad mínima de una estación de energía portátil.</p>
+    <div class="presets"><button type="button" class="alt btn" data-p="basico">Apagón básico</button><button type="button" class="alt btn" data-p="teletrabajo">Teletrabajo</button><button type="button" class="alt btn" data-p="medico">Aparato médico</button></div>
+    <div id="devs"></div>
+    <div style="margin-top:12px;max-width:260px"><label for="bh">Horas sin luz</label><select id="bh"><option value="12">12 horas</option><option value="24" selected>24 horas</option><option value="72">72 horas</option></select></div>
+  </div>
+  <div>
+    <div class="gauge"><div class="cell"><i id="cellfill" style="height:40%"></i></div><div><div class="small">Capacidad mínima</div><div class="big" id="wh">0 Wh</div><p id="whnote" class="small"></p></div></div>
+    <div class="recs" id="recs"></div>
+    <div style="margin-top:14px;max-width:320px"><label for="own">¿Ya tienes una batería? Capacidad en Wh</label><input id="own" type="number" min="0" placeholder="Por ejemplo 1024"></div><p id="ownres" class="soon"></p>
+    <p class="small">Calculado con un 85 % de rendimiento del inversor. La potencia en vatios es la media típica de cada aparato; revisa la etiqueta del tuyo.</p>
+  </div>
+</div></section>
+
+<section class="band pale" id="caducidad"><div class="wrap two">
+  <div>
+    <h2>Que nada caduque sin que te enteres</h2>
+    <p>Apunta cuándo compraste cada cosa. Te avisamos antes de que caduque, en tu calendario de Google o por email.</p>
+    <form class="panel form" id="remf">
+      <div class="full"><label for="rn">Producto</label><select id="rn"><option>Agua embotellada</option><option>Conservas</option><option>Pilas alcalinas</option><option>Botiquín</option><option>Comida de mascota</option><option>Leche infantil</option><option>Revisión anual del kit</option></select></div>
+      <div class="full"><label for="rd">Fecha de compra</label><input id="rd" type="date"></div>
+      <div class="full"><button type="submit">Añadir recordatorio</button></div>
+    </form>
+  </div>
+  <div class="panel"><h3>Tus recordatorios</h3><div id="rems"></div><p class="small" style="margin-top:10px">Ejemplos de muestra. Se guardan solo en este navegador.</p></div>
+</div></section>
+
+<section class="band pale" id="placas"><div class="wrap two">
+  <div>
+    <h2>¿Te compensan las placas solares?</h2>
+    <p>Una estimación rápida para tu provincia. Si sale a cuenta, pide presupuesto sin compromiso a una instaladora.</p>
+    <div class="panel form">
+      <div class="full"><label for="zona">Zona</label><select id="zona"><option value="1200">Norte (Galicia, Asturias, Cantabria, País Vasco)</option><option value="1450" selected>Centro y Cataluña</option><option value="1600">Sur y Levante</option><option value="1700">Canarias</option></select></div>
+      <div><label for="fac">Factura de luz al mes (€)</label><input id="fac" type="number" min="20" max="600" value="85"></div>
+      <div><label for="tej">Tejado</label><select id="tej"><option value="1">Unifamiliar propio</option><option value="0.5">Comunidad de vecinos</option></select></div>
+    </div>
+  </div>
+  <div>
+    <div class="figs" id="solfigs"></div>
+    <p id="solnote"></p>
+    <a class="btn" href="#placas" id="lead">Pedir presupuesto gratis</a>
+    <p class="small" style="margin-top:10px">Estimación orientativa: 0,18 €/kWh de compra, 0,06 €/kWh por excedentes, 50 % de autoconsumo y 1.300 € por kWp instalado.</p>
+  </div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap two">
+  <div>
+    <h2>Plan familiar: quién llama a quién y dónde os encontráis</h2>
+    <p>Sin cobertura ni luz es fácil perderse. Rellenad esto juntos, enviadlo al grupo familiar y guardad una copia en papel con el kit.</p>
+  </div>
+  <form class="panel form" id="planf">
+    <div class="full"><label for="p1">Punto de encuentro cerca de casa</label><input id="p1" value="Portal del edificio"></div>
+    <div class="full"><label for="p2">Punto de encuentro fuera del barrio</label><input id="p2" value="Casa de los abuelos, calle Mayor 12"></div>
+    <div><label for="p3">Contacto de fuera de la ciudad</label><input id="p3" value="Tía Carmen"></div>
+    <div><label for="p4">Su teléfono</label><input id="p4" inputmode="tel" value="600 000 000"></div>
+    <div class="full"><label for="p5">Colegio o trabajo y su teléfono</label><input id="p5" value="CEIP San José, 910 000 000"></div>
+    <div class="full actions" style="padding:0"><a class="btn" id="planwa" href="#" target="_blank" rel="noopener">Enviar al grupo de WhatsApp</a><button type="button" class="alt btn" id="plancopy">Copiar</button></div>
+    <p class="small full" style="margin:0">Datos de ejemplo. Se guardan solo en este navegador.</p>
+  </form>
+</div></section>
+
+<section class="band" id="presupuesto"><div class="wrap">
+  <h2>Qué comprar según tu presupuesto</h2>
+  <p>Precios aproximados para dos adultos y tres días. Empieza por lo básico y amplía cuando puedas.</p>
+  <div class="tiers">
+    <div class="tier"><h3>Básico</h3><b class="big" style="font-size:34px">~60 €</b><ul><li>Agua y conservas</li><li>Linterna y pilas</li><li>Radio de pilas</li><li>Botiquín</li></ul><a class="btn" href="#kit">Ver mi lista</a></div>
+    <div class="tier best"><h3>Recomendado</h3><b class="big" style="font-size:34px">~180 €</b><ul><li>Todo lo básico</li><li>Radio de manivela con USB</li><li>2 baterías externas</li><li>Mochila de evacuación</li></ul><a class="btn" href="#kit">Ver mi lista</a></div>
+    <div class="tier"><h3>Con energía de respaldo</h3><b class="big" style="font-size:34px">~600 €</b><ul><li>Todo lo recomendado</li><li>Estación portátil de ~1.000 Wh</li><li>Nevera y router encendidos un día</li></ul><a class="btn" href="#bateria">Calcular batería</a></div>
+  </div>
+  <div class="two" style="margin-top:28px">
+    <div><h3>Cómo elegimos</h3><p class="small">Partimos de las recomendaciones de la Comisión Europea, Protección Civil y Cruz Roja. Elegimos productos fáciles de encontrar en España, con buenas valoraciones y sin caducidad corta. Ninguna marca paga por aparecer.</p><p class="small">Algunos enlaces son de afiliado: si compras, recibimos una pequeña comisión y a ti no te cuesta más.</p></div>
+    <div>
+      <details><summary>¿Cuánta agua necesito por persona?</summary><p class="small">Unos 3 litros al día por adulto entre beber y cocinar; algo menos para niños.</p></details>
+      <details><summary>¿Cada cuánto hay que revisar el kit?</summary><p class="small">Una vez al año como mínimo, y cuando cambie la familia. Usa los recordatorios de caducidad.</p></details>
+      <details><summary>¿Necesito la baliza V16 en el coche?</summary><p class="small">Sí: desde el 1 de enero de 2026 la baliza V16 conectada sustituye a los triángulos en España.</p></details>
+      <details><summary>¿Dónde guardo el kit?</summary><p class="small">En un sitio fresco y a mano, cerca de la salida. La mochila de evacuación, junto a la puerta.</p></details>
+    </div>
+  </div>
+</div></section>
+
+<section class="band pale" id="guias"><div class="wrap">
+  <h2>Guías prácticas</h2>
+  <div class="guides">
+    <div class="guide"><h3>Qué hacer en las primeras horas de un apagón</h3><p class="small">Nevera cerrada, móviles en ahorro, radio encendida y qué no usar dentro de casa.</p></div>
+    <div class="guide"><h3>¿Cuánto aguanta la nevera sin luz?</h3><p class="small">Unas 4 horas la nevera y 24 a 48 horas un congelador lleno si no se abre.</p></div>
+    <div class="guide"><h3>Las mejores radios de manivela de 2026</h3><p class="small">Comparativa de modelos con linterna y cargador USB.</p></div>
+    <div class="guide"><h3>Kit de emergencia para bebés</h3><p class="small">Pañales, leche de fórmula lista para tomar y cómo calentarla sin luz.</p></div>
+    <div class="guide"><h3>Kit para perros y gatos</h3><p class="small">Agua, comida, transportín y cartilla sanitaria.</p></div>
+    <div class="guide"><h3>Avisos oficiales</h3><p class="small">Sigue <a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" target="_blank" rel="noopener">los avisos de AEMET</a> y llama al 112 en una emergencia.</p></div>
+  </div>
+  <p class="small" style="margin-top:14px">Títulos de muestra: las guías se escribirán en las próximas semanas.</p>
+</div></section>
+
+<footer class="band"><div class="wrap two">
+  <div><b>Modo Apagón</b><p class="small" style="color:inherit;opacity:.8">Herramientas gratuitas para preparar tu hogar. La información es orientativa; las indicaciones oficiales son las de Protección Civil y el 112.</p></div>
+  <div><p class="small" style="color:inherit;opacity:.8">Como afiliado de Amazon, obtenemos ingresos por las compras adscritas que cumplen los requisitos aplicables. Aviso legal · Privacidad · Cookies</p></div>
+</div></footer>
+
+<script>
+{
+const TAG = ''; // etiqueta de Amazon Afiliados, p. ej. 'casapreparada-21'
+const $ = id => document.getElementById(id);
+const amz = q => 'https://www.amazon.es/s?k=' + encodeURIComponent(q) + (TAG ? '&tag=' + TAG : '');
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let done = store.get('cp-done', {});
+let where = 'casa';
+const n = id => Math.max(0, parseInt($(id).value) || 0);
+
+function kit(){
+  const ad=Math.max(1,n('ad')), ni=n('ni'), be=n('be'), ma=n('ma'), pe=n('pe'), ga=n('ga'), d=+$('dias').value;
+  const ppl = ad+ni+be+ma, diet = $('dieta').value;
+  const g = {'Agua y comida':[], 'Luz y energía':[], 'Salud':[], 'Documentos y dinero':[]};
+  const add = (grp,id,name,q,search) => g[grp].push({id:where+'-'+id,name,q,search});
+  if(where==='mochila'){
+    add('Agua y comida','agua','Botellas de agua de 1 L', ppl+'', 'botella agua reutilizable 1 litro');
+    add('Agua y comida','barritas','Barritas energéticas'+(diet?' ('+diet+')':''), ppl*3+'', 'barritas energéticas '+diet);
+    add('Luz y energía','frontal','Linterna frontal', Math.ceil(ppl/2)+'', 'linterna frontal led');
+    add('Luz y energía','powerbank','Batería externa cargada', '1', 'power bank 10000mah');
+    add('Salud','botiquin','Botiquín pequeño y medicación de 3 días', '1', 'botiquín pequeño viaje');
+    add('Salud','manta','Manta térmica', ppl+'', 'manta térmica emergencia');
+    add('Salud','silbato','Silbato y mascarillas', '1', 'silbato emergencia');
+    add('Documentos y dinero','docs','Copias de documentos y lista de teléfonos', '1', 'funda estanca documentos');
+    add('Documentos y dinero','efectivo','Efectivo', '50 €', null);
+    return {g, ppl, d:3, pe:n('pe')+n('ga')};
+  }
+  if(where==='coche'){
+    add('Luz y energía','v16','Baliza V16 conectada (obligatoria desde 2026)', '1', 'baliza v16 conectada dgt homologada');
+    add('Luz y energía','cargador','Cargador de móvil para el coche', '1', 'cargador coche usb c');
+    add('Luz y energía','linterna','Linterna', '1', 'linterna led recargable');
+    add('Agua y comida','agua','Agua', '2 L', 'agua botella');
+    add('Salud','manta','Manta térmica y chaleco reflectante', '1', 'chaleco reflectante homologado');
+    add('Salud','botiquin','Botiquín de coche', '1', 'botiquín coche');
+    add('Documentos y dinero','cables','Cables de arranque', '1', 'cables arranque coche');
+    return {g, ppl, d:0, pe:0};
+  }
+  add('Agua y comida','agua','Agua embotellada', (3*(ad+ma)+2*ni+1*be)*d + ' L', 'garrafa agua 8 litros');
+  add('Agua y comida','comida','Raciones de comida que no necesitan cocinar'+(diet?' ('+diet+')':''), ppl*d*3 + ' raciones', 'conservas larga duración '+(diet||'pack'));
+  add('Agua y comida','abrelatas','Abrelatas manual', '1', 'abrelatas manual');
+  if(be) add('Agua y comida','bebe','Leche de fórmula lista para tomar y pañales', be*d*8 + ' pañales', 'leche fórmula líquida lista para tomar');
+  if(pe) add('Agua y comida','perro','Agua y pienso para perro', pe*d + ' L + ' + pe*d*0.3 + ' kg', 'pienso perro');
+  if(ga) add('Agua y comida','gato','Comida húmeda para gato', ga*d*2 + ' latas', 'comida húmeda gato pack');
+  add('Luz y energía','radio','Radio de manivela o pilas', '1', 'radio emergencia manivela');
+  add('Luz y energía','linterna','Linterna LED', Math.ceil(ppl/2) + '', 'linterna led recargable');
+  add('Luz y energía','pilas','Pilas AA de repuesto', 12*Math.ceil(d/3) + '', 'pilas AA alcalinas pack');
+  add('Luz y energía','powerbank','Batería externa (10.000 mAh)', ad+ma + '', 'power bank 10000mah');
+  if($('elec').checked) add('Luz y energía','estacion','Estación de energía portátil', '1 (ver calculadora)', 'estación energía portátil');
+  add('Salud','botiquin','Botiquín de primeros auxilios', '1', 'botiquín primeros auxilios completo');
+  if($('med').checked) add('Salud','medic','Reserva de la medicación habitual', '7 días', 'pastillero semanal');
+  if(ma) add('Salud','gafas','Gafas de repuesto y audífonos con pilas', ma + '', 'funda gafas rígida');
+  add('Salud','higiene','Toallitas, gel y bolsas de basura', '1 pack', 'toallitas húmedas pack');
+  add('Documentos y dinero','efectivo','Dinero en efectivo en billetes pequeños', Math.max(100, ad*50) + ' €', null);
+  add('Documentos y dinero','docs','Copias del DNI, seguros y recetas en bolsa estanca', '1', 'funda estanca documentos');
+  add('Documentos y dinero','plan','Plan familiar: punto de encuentro y teléfonos en papel', '1', null);
+  return {g, ppl, d, pe:pe+ga};
+}
+
+function render(){
+  const {g, ppl, d, pe} = kit();
+  $('stamp').textContent = where==='coche' ? 'Coche' : where==='mochila' ? 'Mochila' : d*24 + ' h';
+  $('who').textContent = ppl + (ppl===1?' persona':' personas') + (pe ? ' y ' + pe + (pe===1?' mascota':' mascotas') : '');
+  let total=0, ok=0, text='Kit '+(where==='casa'? d*24+' h':where)+' para ' + ppl + ' personas:\n';
+  $('groups').innerHTML = Object.entries(g).map(([k,items]) => '<div class="grp"><h3>'+k+'</h3>' + items.map(it => {
+    total++; if(done[it.id]) ok++;
+    text += (done[it.id]?'[x] ':'[ ] ') + it.name + ': ' + it.q + '\n';
+    return '<div class="item'+(done[it.id]?' done':'')+'"><input type="checkbox" data-id="'+it.id+'" aria-label="'+it.name+'"'+(done[it.id]?' checked':'')+'><span>'+it.name+' · <span class="q">'+it.q+'</span></span>'+(it.search?'<a href="'+amz(it.search)+'" target="_blank" rel="noopener sponsored">Ver</a>':'<span></span>')+'</div>';
+  }).join('') + '</div>').join('');
+  $('pct').textContent = ok + ' de ' + total + ' listos';
+  $('bar').style.width = (total ? ok/total*100 : 0) + '%';
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+  $('copy').onclick = () => navigator.clipboard.writeText(text).then(()=>{$('copy').textContent='Copiada'},()=>{$('copy').textContent='No se pudo copiar'});
+}
+$('hh').addEventListener('input', render);
+$('hh').addEventListener('submit', e => e.preventDefault());
+$('groups').addEventListener('change', e => { const id=e.target.dataset.id; if(!id) return; done[id]=e.target.checked; store.set('cp-done',done); render(); });
+document.querySelector('.tabs').addEventListener('click', e => { const w=e.target.dataset.w; if(!w) return; where=w; document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.w===w)); render(); });
+$('print').onclick = () => { try{ window.print(); }catch(e){} };
+$('reset').onclick = () => { done={}; store.set('cp-done',done); render(); };
+render();
+
+// Batería
+const DEV = [['Nevera (media)',40,24,true],['Router wifi',12,24,true],['Móviles (carga)',8,4,true],['Luz LED',9,5,true],['Portátil',50,4,false],['Televisor',80,3,false],['CPAP / aparato médico',40,8,false],['Ventilador',35,6,false]];
+$('devs').innerHTML = '<div class="dev small"><span>Aparato</span><span>Vatios</span><span>h/día</span></div>' + DEV.map((x,i)=>'<div class="dev"><label class="chk" style="min-height:40px;margin:0"><input type="checkbox" id="dv'+i+'"'+(x[3]?' checked':'')+'> '+x[0]+'</label><input type="number" id="dw'+i+'" value="'+x[1]+'" min="1" aria-label="Vatios '+x[0]+'"><input type="number" id="dh'+i+'" value="'+x[2]+'" min="0" max="24" aria-label="Horas '+x[0]+'"></div>').join('');
+const SIZES = [[300,'Pequeña','150–250 €'],[700,'Mediana','300–500 €'],[1200,'Grande','500–900 €'],[2200,'Muy grande','900–1.500 €'],[5000,'Doméstica con ampliación','1.500 € o más']];
+const PRE = {basico:[0,1,2,3], teletrabajo:[0,1,2,3,4], medico:[0,2,3,6]};
+document.querySelector('.presets').addEventListener('click', e => { const p=PRE[e.target.dataset.p]; if(!p) return; DEV.forEach((x,i)=>{$('dv'+i).checked=p.includes(i)}); bat(); });
+function bat(){
+  let wh=0, w=0;
+  DEV.forEach((x,i)=>{ if($('dv'+i).checked){ const W=+$('dw'+i).value||0, h=Math.min(24,+$('dh'+i).value||0); wh+=W*h; w+=W; } });
+  const total = Math.round(wh * (+$('bh').value/24) / 0.85);
+  $('wh').textContent = total.toLocaleString('es-ES') + ' Wh';
+  $('whnote').textContent = 'Potencia simultánea máxima: ' + w + ' W. Busca una estación con salida de al menos ' + Math.ceil(w*1.3/50)*50 + ' W.';
+  $('cellfill').style.height = Math.min(100, Math.max(6, total/2200*100)) + '%';
+  const own = +$('own').value||0, perH = wh/24/0.85;
+  $('ownres').textContent = own && perH ? 'Con tu batería de ' + own.toLocaleString('es-ES') + ' Wh aguantarías unas ' + Math.round(own/perH) + ' horas con esta selección.' : '';
+  const idx = SIZES.findIndex(s => total <= s[0]);
+  $('recs').innerHTML = SIZES.slice(Math.max(0,idx), Math.max(0,idx)+2).map((s,j)=>'<div class="rec'+(j===0?' best':'')+'"><div><b>'+s[1]+' (hasta '+s[0].toLocaleString('es-ES')+' Wh)</b><div class="small">'+(j===0?'La justa para tu uso':'Con margen para más aparatos')+' · '+s[2]+'</div></div><a class="btn" href="'+amz('estación energía portátil '+s[0]+'Wh')+'" target="_blank" rel="noopener sponsored">Ver modelos</a></div>').join('');
+}
+document.querySelector('#bateria').addEventListener('input', bat);
+bat();
+
+// Caducidades
+const LIFE = {'Agua embotellada':24,'Conservas':36,'Pilas alcalinas':60,'Botiquín':24,'Comida de mascota':12,'Leche infantil':9,'Revisión anual del kit':12};
+const today = new Date();
+const iso = d => d.toISOString().slice(0,10);
+const ago = m => { const d=new Date(today); d.setMonth(d.getMonth()-m); return iso(d); };
+let rems = store.get('cp-rems', [{n:'Agua embotellada',d:ago(22)},{n:'Pilas alcalinas',d:ago(10)},{n:'Conservas',d:ago(30)}]);
+$('rd').value = iso(today);
+function remRender(){
+  $('rems').innerHTML = rems.length ? rems.map((r,i)=>{
+    const exp = new Date(r.d); exp.setMonth(exp.getMonth()+LIFE[r.n]);
+    const days = Math.round((exp-today)/864e5);
+    const cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Reponer: '+r.n) + '&dates=' + iso(exp).replace(/-/g,'') + '/' + iso(new Date(exp.getTime()+864e5)).replace(/-/g,'') + '&details=' + encodeURIComponent('Recordatorio de Modo Apagón');
+    const when = days<0 ? 'Caducado' : days<90 ? 'Caduca en '+days+' días' : 'Caduca el '+exp.toLocaleDateString('es-ES');
+    return '<div class="rem"><div><b>'+r.n+'</b><div class="small'+(days<90?' soon':'')+'">'+when+'</div></div><a href="'+cal+'" target="_blank" rel="noopener">Al calendario</a><button type="button" class="alt btn" data-i="'+i+'" aria-label="Quitar '+r.n+'">Quitar</button></div>';
+  }).join('') : '<p class="small">Aún no tienes recordatorios.</p>';
+}
+$('remf').addEventListener('submit', e => { e.preventDefault(); if(!$('rd').value) return; rems.push({n:$('rn').value,d:$('rd').value}); store.set('cp-rems',rems); remRender(); });
+$('rems').addEventListener('click', e => { const i=e.target.dataset.i; if(i===undefined) return; rems.splice(+i,1); store.set('cp-rems',rems); remRender(); });
+remRender();
+
+// Plan familiar
+const PF=['p1','p2','p3','p4','p5'], PL=['Punto de encuentro cerca','Punto de encuentro fuera del barrio','Contacto fuera de la ciudad','Teléfono','Colegio o trabajo'];
+const saved = store.get('cp-plan', null); if(saved) PF.forEach((k,i)=>{ if(saved[i]!=null) $(k).value=saved[i]; });
+function plan(){
+  const v = PF.map(k=>$(k).value); store.set('cp-plan', v);
+  const t = 'Plan familiar de emergencia\n' + v.map((x,i)=>PL[i]+': '+x).join('\n') + '\nEmergencias: 112';
+  $('planwa').href = 'https://wa.me/?text=' + encodeURIComponent(t);
+  $('plancopy').onclick = () => navigator.clipboard.writeText(t).then(()=>{$('plancopy').textContent='Copiado'},()=>{$('plancopy').textContent='No se pudo copiar'});
+}
+$('planf').addEventListener('input', plan); $('planf').addEventListener('submit', e=>e.preventDefault()); plan();
+
+// Placas
+function sol(){
+  const prod = +$('zona').value, fac = +$('fac').value||0, share = +$('tej').value;
+  const kwhYear = fac/0.18*12;
+  const kwp = Math.max(1, Math.round(kwhYear*0.7/prod*2)/2) * share;
+  const gen = kwp*prod, saving = gen*0.5*0.18 + gen*0.5*0.06, cost = kwp*1300;
+  const pay = saving ? cost/saving : 0;
+  const eur = v => Math.round(v).toLocaleString('es-ES') + ' €';
+  $('solfigs').innerHTML = [['Potencia', kwp.toLocaleString('es-ES')+' kWp'],['Inversión', eur(cost)],['Ahorro al año', eur(saving)],['Se paga en', pay.toFixed(1).replace('.',',')+' años']].map(f=>'<div class="fig2"><span class="small">'+f[0]+'</span><b>'+f[1]+'</b></div>').join('');
+  $('solnote').textContent = pay && pay < 9 ? 'Con estos datos las placas se amortizan antes de 9 años: merece la pena pedir presupuesto.' : 'Con esta factura el retorno es largo. Puede compensar más una batería portátil o ajustar la potencia contratada.';
+}
+document.querySelector('#placas').addEventListener('input', sol);
+$('lead').addEventListener('click', e => { e.preventDefault(); $('lead').textContent = 'Formulario de presupuesto: pendiente de conectar con la instaladora'; });
+sol();
+}
+</script>
+</body>
+</html>
