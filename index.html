@@ -13,7 +13,8 @@
 <meta property="og:title" content="Modo Apagón: tu kit para 72 horas sin luz">
 <meta property="og:description" content="Lista a medida, calculadora de batería, recordatorios de caducidad y plan familiar. Gratis y sin registro.">
 <meta property="og:url" content="https://alex14traceur-ship-it.github.io/casa-preparada/">
-<meta name="twitter:card" content="summary">
+
+<meta property="og:image" content="https://alex14traceur-ship-it.github.io/casa-preparada/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ff5a1f">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Modo Apagón", "url": "https://alex14traceur-ship-it.github.io/casa-preparada/", "inLanguage": "es-ES"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuánta agua necesito por persona?", "acceptedAnswer": {"@type": "Answer", "text": "Unos 3 litros al día por adulto entre beber y cocinar; algo menos para niños."}}, {"@type": "Question", "name": "¿Cada cuánto hay que revisar el kit?", "acceptedAnswer": {"@type": "Answer", "text": "Una vez al año como mínimo, y cuando cambie la familia."}}, {"@type": "Question", "name": "¿Necesito la baliza V16 en el coche?", "acceptedAnswer": {"@type": "Answer", "text": "Sí: desde el 1 de enero de 2026 la baliza V16 conectada sustituye a los triángulos en España."}}, {"@type": "Question", "name": "¿Dónde guardo el kit?", "acceptedAnswer": {"@type": "Answer", "text": "En un sitio fresco y a mano, cerca de la salida. La mochila de evacuación, junto a la puerta."}}]}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,6 +42,7 @@ p{max-width:68ch;margin:0 0 .8em}
 .wrap{max-width:1240px;margin:0 auto}
 nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px)}
 nav .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+@media(max-width:700px){nav .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav .wrap::-webkit-scrollbar{display:none}nav b{margin-right:8px;flex:none}nav a{flex:none}}
 nav b{font-stretch:125%;font-weight:800;font-size:18px;margin-right:auto;display:flex;gap:8px;align-items:center}
 nav a{color:inherit;text-decoration:none;font-size:15px;padding:6px 0}
 nav a:hover{text-decoration:underline}
@@ -59,7 +61,7 @@ button,.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:
 .btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 button:hover,.btn:hover{filter:brightness(1.15)}
 .tabs{display:flex;flex-wrap:wrap;background:var(--pale)}
-.tabs button{flex:1 1 auto;background:transparent;color:var(--ink);border-radius:0;font-size:14px;border-bottom:3px solid transparent}
+.tabs button{flex:1 1 0;padding-inline:8px;background:transparent;color:var(--ink);border-radius:0;font-size:14px;border-bottom:3px solid transparent}
 .tabs button[aria-selected=true]{border-bottom-color:var(--or);background:var(--card)}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
@@ -81,7 +83,8 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 .item input{width:20px;min-height:20px;accent-color:var(--ok)}
 .item.done span{text-decoration:line-through;color:var(--mute)}
 .q{font-weight:700;white-space:nowrap}
-.item a{font-size:13px;white-space:nowrap}
+.item a{font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none;background:var(--pale);color:var(--orInk);padding:8px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+.item a:hover{background:var(--or);color:#13202b}
 .actions{display:flex;flex-wrap:wrap;gap:10px;padding:0 20px 20px}
 .small{font-size:13px;color:var(--mute)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
@@ -106,7 +109,7 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 footer{background:var(--ink);color:var(--bg)}
 footer a{color:inherit}
 @media(max-width:900px){.top .wrap,.two,.tiers{grid-template-columns:minmax(0,1fr)}.guides{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.groups,.form{grid-template-columns:minmax(0,1fr)}.guides{grid-template-columns:minmax(0,1fr)}.dev{grid-template-columns:minmax(0,1fr) 72px 64px}.rem{grid-template-columns:minmax(0,1fr) auto}.gauge{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.groups{grid-template-columns:minmax(0,1fr)}.form{gap:10px}.guides{grid-template-columns:minmax(0,1fr)}.dev{grid-template-columns:minmax(0,1fr) 72px 64px}.rem{grid-template-columns:minmax(0,1fr) auto}.cell{width:84px;height:150px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -131,11 +134,11 @@ footer a{color:inherit}
     </form>
   </div>
   <div class="kit" aria-live="polite">
-    <div class="tabs" role="tablist"><button type="button" role="tab" data-w="casa" aria-selected="true">En casa</button><button type="button" role="tab" data-w="mochila" aria-selected="false">Mochila de evacuación</button><button type="button" role="tab" data-w="coche" aria-selected="false">En el coche</button></div>
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-w="casa" aria-selected="true">En casa</button><button type="button" role="tab" data-w="mochila" aria-selected="false">Mochila</button><button type="button" role="tab" data-w="coche" aria-selected="false">En el coche</button></div>
     <div class="kithead"><div><div class="stamp" id="stamp">72 h</div><div class="small" style="color:inherit;opacity:.8" id="who"></div></div><div><div id="pct">0 de 0 listos</div><div class="prog"><i id="bar" style="width:0"></i></div></div></div>
     <div class="groups" id="groups"></div>
     <div class="actions"><a class="btn" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a><button type="button" class="alt btn" id="copy">Copiar lista</button><button type="button" class="alt btn" id="print">Imprimir</button><button type="button" class="alt btn" id="reset">Desmarcar todo</button></div>
-    <p class="small" style="padding:0 20px 16px;margin:0">Los enlaces «Ver» llevan a Amazon. Si compras, la web puede recibir una comisión sin coste para ti.</p>
+    <p class="small" style="padding:0 20px 16px;margin:0">Los botones «Comprar» llevan a Amazon. Si compras, la web puede recibir una comisión sin coste para ti.</p>
   </div>
 </div></section>
 
@@ -168,7 +171,7 @@ footer a{color:inherit}
   <div class="panel"><h3>Tus recordatorios</h3><div id="rems"></div><p class="small" style="margin-top:10px">Ejemplos de muestra. Se guardan solo en este navegador.</p></div>
 </div></section>
 
-<section class="band pale" id="placas"><div class="wrap two">
+<section class="band" id="placas"><div class="wrap two">
   <div>
     <h2>¿Te compensan las placas solares?</h2>
     <p>Una estimación rápida para tu provincia. Si sale a cuenta, pide presupuesto sin compromiso a una instaladora.</p>
@@ -181,12 +184,13 @@ footer a{color:inherit}
   <div>
     <div class="figs" id="solfigs"></div>
     <p id="solnote"></p>
-    <a class="btn" href="#placas" id="lead">Pedir presupuesto gratis</a>
+    <a class="btn" href="mailto:alex14traceur@gmail.com" id="lead">Pedir presupuesto gratis</a>
+    <p class="small" style="margin-top:8px">Se abre tu correo con los datos rellenados. Te pondremos en contacto con una instaladora de tu zona.</p>
     <p class="small" style="margin-top:10px">Estimación orientativa: 0,18 €/kWh de compra, 0,06 €/kWh por excedentes, 50 % de autoconsumo y 1.300 € por kWp instalado.</p>
   </div>
 </div></section>
 
-<section class="band" id="plan"><div class="wrap two">
+<section class="band pale" id="plan"><div class="wrap two">
   <div>
     <h2>Plan familiar: quién llama a quién y dónde os encontráis</h2>
     <p>Sin cobertura ni luz es fácil perderse. Rellenad esto juntos, enviadlo al grupo familiar y guardad una copia en papel con el kit.</p>
@@ -227,11 +231,11 @@ footer a{color:inherit}
     <div class="guide"><h3><a href="guias/que-hacer-en-un-apagon.html">Qué hacer en las primeras horas de un apagón</a></h3><p class="small">Nevera cerrada, móviles en ahorro, radio encendida y qué no usar dentro de casa.</p></div>
     <div class="guide"><h3><a href="guias/que-hacer-en-un-apagon.html#nevera">¿Cuánto aguanta la nevera sin luz?</a></h3><p class="small">Unas 4 horas la nevera y 24 a 48 horas un congelador lleno si no se abre.</p></div>
     <div class="guide"><h3><a href="guias/kit-emergencia-72-horas-lista.html">Kit de emergencia de 72 horas: la lista completa</a></h3><p class="small">Todo lo que recomienda la UE, con cantidades por persona.</p></div>
-        <div class="guide"><h3>Kit de emergencia para bebés</h3><p class="small">Pañales, leche de fórmula lista para tomar y cómo calentarla sin luz.</p></div>
-    <div class="guide"><h3>Kit para perros y gatos</h3><p class="small">Agua, comida, transportín y cartilla sanitaria.</p></div>
-    <div class="guide"><h3>Avisos oficiales</h3><p class="small">Sigue <a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" target="_blank" rel="noopener">los avisos de AEMET</a> y llama al 112 en una emergencia.</p></div>
+        <div class="guide"><h3><a href="guias/kit-emergencia-bebes.html">Kit de emergencia para bebés</a></h3><p class="small">Pañales, leche de fórmula lista para tomar y cómo calentarla sin luz.</p></div>
+    <div class="guide"><h3><a href="guias/kit-emergencia-mascotas.html">Kit para perros y gatos</a></h3><p class="small">Agua, comida, transportín y cartilla sanitaria.</p></div>
+    <div class="guide"><h3><a href="guias/que-bateria-necesito-apagon.html">¿Qué batería necesitas para un apagón?</a></h3><p class="small">Cómo calcular los Wh y en qué fijarte antes de comprar.</p></div>
   </div>
-  <p class="small" style="margin-top:14px">Las guías sin enlace se publicarán en las próximas semanas.</p>
+  <p class="small" style="margin-top:14px">Sigue <a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" target="_blank" rel="noopener">los avisos de AEMET</a> y llama al 112 en una emergencia.</p>
 </div></section>
 
 <footer class="band"><div class="wrap two">
@@ -280,7 +284,7 @@ function kit(){
   add('Agua y comida','comida','Raciones de comida que no necesitan cocinar'+(diet?' ('+diet+')':''), ppl*d*3 + ' raciones', 'conservas larga duración '+(diet||'pack'));
   add('Agua y comida','abrelatas','Abrelatas manual', '1', 'abrelatas manual');
   if(be) add('Agua y comida','bebe','Leche de fórmula lista para tomar y pañales', be*d*8 + ' pañales', 'leche fórmula líquida lista para tomar');
-  if(pe) add('Agua y comida','perro','Agua y pienso para perro', pe*d + ' L + ' + pe*d*0.3 + ' kg', 'pienso perro');
+  if(pe) add('Agua y comida','perro','Agua y pienso para perro', pe*d + ' L + ' + (Math.round(pe*d*0.3*10)/10).toLocaleString('es-ES') + ' kg', 'pienso perro');
   if(ga) add('Agua y comida','gato','Comida húmeda para gato', ga*d*2 + ' latas', 'comida húmeda gato pack');
   add('Luz y energía','radio','Radio de manivela o pilas', '1', 'radio emergencia manivela');
   add('Luz y energía','linterna','Linterna LED', Math.ceil(ppl/2) + '', 'linterna led recargable');
@@ -305,7 +309,7 @@ function render(){
   $('groups').innerHTML = Object.entries(g).map(([k,items]) => '<div class="grp"><h3>'+k+'</h3>' + items.map(it => {
     total++; if(done[it.id]) ok++;
     text += (done[it.id]?'[x] ':'[ ] ') + it.name + ': ' + it.q + '\n';
-    return '<div class="item'+(done[it.id]?' done':'')+'"><input type="checkbox" data-id="'+it.id+'" aria-label="'+it.name+'"'+(done[it.id]?' checked':'')+'><span>'+it.name+' · <span class="q">'+it.q+'</span></span>'+(it.search?'<a href="'+amz(it.search)+'" target="_blank" rel="noopener sponsored">Ver</a>':'<span></span>')+'</div>';
+    return '<div class="item'+(done[it.id]?' done':'')+'"><input type="checkbox" data-id="'+it.id+'" aria-label="'+it.name+'"'+(done[it.id]?' checked':'')+'><span>'+it.name+' · <span class="q">'+it.q+'</span></span>'+(it.search?'<a href="'+amz(it.search)+'" target="_blank" rel="noopener sponsored">Comprar</a>':'<span></span>')+'</div>';
   }).join('') + '</div>').join('');
   $('pct').textContent = ok + ' de ' + total + ' listos';
   $('bar').style.width = (total ? ok/total*100 : 0) + '%';
@@ -384,7 +388,12 @@ function sol(){
   $('solnote').textContent = pay && pay < 9 ? 'Con estos datos las placas se amortizan antes de 9 años: merece la pena pedir presupuesto.' : 'Con esta factura el retorno es largo. Puede compensar más una batería portátil o ajustar la potencia contratada.';
 }
 document.querySelector('#placas').addEventListener('input', sol);
-$('lead').addEventListener('click', e => { e.preventDefault(); $('lead').textContent = 'Formulario de presupuesto: pendiente de conectar con la instaladora'; });
+function leadHref(){
+  const z = $('zona').options[$('zona').selectedIndex].text, t = $('tej').options[$('tej').selectedIndex].text;
+  const body = 'Hola, quiero un presupuesto de placas solares sin compromiso.\n\nZona: ' + z + '\nFactura de luz al mes: ' + ($('fac').value||'') + ' €\nTejado: ' + t + '\nMunicipio y código postal: \nTeléfono de contacto: \n';
+  $('lead').href = 'mailto:alex14traceur@gmail.com?subject=' + encodeURIComponent('Presupuesto de placas solares') + '&body=' + encodeURIComponent(body);
+}
+document.querySelector('#placas').addEventListener('input', leadHref); leadHref();
 sol();
 }
 </script>
